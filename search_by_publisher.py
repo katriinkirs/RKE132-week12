@@ -1,0 +1,26 @@
+import sqlite3
+
+
+
+def games_by_publisher(publisher_name):
+
+    with sqlite3.connect("db/TopGamesDB.db") as connection:
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT Game.name, Publisher.name
+            FROM Game
+            JOIN GamePublisher ON Game.id = GamePublisher.gameId
+            JOIN Publisher ON Publisher.id = GamePublisher.publisherId
+            WHERE LOWER(Publisher.name) = LOWER(?)
+            ORDER BY Game.name;
+        """, (publisher_name,))
+        
+        return cursor.fetchall()
+    
+    
+games = games_by_publisher("Rockstar Games")
+
+
+for game in games:
+    print(f" {game[0]}, {game[1]}")
